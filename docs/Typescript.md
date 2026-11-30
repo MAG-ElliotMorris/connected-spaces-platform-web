@@ -15,6 +15,29 @@ emscripten::class_<Person>("Person")
     //                ^^^
 ```
 
+## Polymorphism
+
+Embind TypeScript type generation does not generate definitions with `implements` for C++ 'interfaces', i.e. abstract classes containing only pure virtual methods. This is understandable to the extent that interfaces as present in TypeScript and other languages do not exist in C++.
+As such, all inheritance, including C++ 'interfaces' is rendered in TypeScript with `extends`. For example:
+
+```cpp
+class IPerson {
+  public:
+    virtual ~IPerson() = default;
+
+    virtual GetName() = 0;
+};
+
+class Student : public IPerson {
+  public:
+    GetName()
+
+  private:
+    std::string _name;
+
+}
+```
+
 ## Type Overlays
 
 In certain situations the `--emit-tsd` option is not able to generate satisfactory types for the bindings.
