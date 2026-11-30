@@ -201,6 +201,15 @@ describe('Polymorphism', () => {
     expect((pointer as any).deleteLater).toBeUndefined();
   });
 
+  it('C++ owned object returned by reference cannot be deleted', () => {
+    using helper = csp.PolymorphismBindingMechanismsTestType.create();
+
+    const ref = helper.getCppOwnedPolymorphismTestTypeAsAbstractBaseByRef();
+
+    expect((ref as any).delete).toBeUndefined();
+    expect((ref as any).deleteLater).toBeUndefined();
+  });
+
   it('C++ owned object returned by reference has correct runtime type', () => {
     using helper = csp.PolymorphismBindingMechanismsTestType.create();
 

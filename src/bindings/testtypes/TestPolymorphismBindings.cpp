@@ -128,10 +128,12 @@ private:
 // Bindings
 
 EMSCRIPTEN_DECLARE_VAL_TYPE(IPolymorphismAbstractBaseTestTypePointer);
+EMSCRIPTEN_DECLARE_VAL_TYPE(IPolymorphismAbstractBaseTestTypeReference);
 
 EMSCRIPTEN_BINDINGS(CSPPolymorphismTestTypeBindings)
 {
     emscripten::register_type<IPolymorphismAbstractBaseTestTypePointer>("IPolymorphismAbstractBaseTestType | null");
+    emscripten::register_type<IPolymorphismAbstractBaseTestTypeReference>("IPolymorphismAbstractBaseTestType");
 
     emscripten::enum_<PolymorphismTestType>("PolymorphismTestType")
         .value("Base", PolymorphismTestType::Base)
@@ -170,8 +172,9 @@ EMSCRIPTEN_BINDINGS(CSPPolymorphismTestTypeBindings)
             })
         .function(
             "getCppOwnedPolymorphismTestTypeAsAbstractBaseByRef",
-            +[](const PolymorphismBindingMechanismsTestType& self) -> IPolymorphismAbstractBaseTestType& { return self.GetCppOwnedPolymorphismTestTypeAsAbstractBaseByRef(); },
-            emscripten::return_value_policy::reference())
+            +[](const PolymorphismBindingMechanismsTestType& self) {
+                return bindings::utils::NonOwningVal<IPolymorphismAbstractBaseTestTypeReference>(&self.GetCppOwnedPolymorphismTestTypeAsAbstractBaseByRef());
+            })
         .function("getTypeFromAbstractBaseByPointer", &PolymorphismBindingMechanismsTestType::GetTypeFromAbstractBaseByPointer, emscripten::allow_raw_pointers())
         .function("getTypeFromAbstractBaseByRef", &PolymorphismBindingMechanismsTestType::GetTypeFromAbstractBaseByRef)
         .function("getTypeFromAbstractBaseByConstRef", &PolymorphismBindingMechanismsTestType::GetTypeFromAbstractBaseByConstRef)
