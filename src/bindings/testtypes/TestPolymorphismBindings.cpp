@@ -16,10 +16,6 @@
 #include "../utils/Handles.h"
 #include "BindingsTestType.h"
 
-#include "CSP/Common/Array.h"
-#include "CSP/Common/List.h"
-#include "CSP/Common/Map.h"
-#include "CSP/Common/Optional.h"
 #include "CSP/Common/String.h"
 #include "emscripten/bind.h"
 #include "emscripten/val.h"
@@ -105,13 +101,24 @@ public:
             return new PolymorphismDerivedValueTestType();
         case PolymorphismTestType::DerivedValueName:
             return new PolymorphismMultipleInheritanceTestType();
-        default:
-            return nullptr;
         }
     }
 
     IPolymorphismAbstractBaseTestType* GetCppOwnedPolymorphismTestTypeAsAbstractBaseAsPointer() const { return m_cppOwnedPolymorphismTestType; }
     IPolymorphismAbstractBaseTestType& GetCppOwnedPolymorphismTestTypeAsAbstractBaseByRef() const { return *m_cppOwnedPolymorphismTestType; }
+
+    // Return the type enum of a polymorphic object passed in as a base class.
+    // Each calls the virtual method from the C++ side, verifying that the upcast was performed correctly.
+    PolymorphismTestType GetTypeFromAbstractBaseByPointer(const IPolymorphismAbstractBaseTestType* arg) const { return arg->GetType(); }
+    PolymorphismTestType GetTypeFromAbstractBaseByRef(IPolymorphismAbstractBaseTestType& arg) const { return arg.GetType(); }
+    PolymorphismTestType GetTypeFromAbstractBaseByConstRef(const IPolymorphismAbstractBaseTestType& arg) const { return arg.GetType(); }
+
+    // Returns the value if the supplied argument can be cast to PolymorphismDerivedValueTestType, or -1 otherwise.
+    int GetValueFromAbstractBaseByConstRef(const IPolymorphismAbstractBaseTestType& arg) const
+    {
+        const auto* valueType = dynamic_cast<const PolymorphismDerivedValueTestType*>(&arg);
+        return valueType != nullptr ? valueType->GetValue() : -1;
+    }
 
 private:
     // Technically will leak, but this used for test code only
@@ -154,7 +161,8 @@ EMSCRIPTEN_BINDINGS(CSPPolymorphismTestTypeBindings)
     emscripten::class_<PolymorphismBindingMechanismsTestType>("PolymorphismBindingMechanismsTestType")
         .class_function(
             "create", +[]() { return PolymorphismBindingMechanismsTestType(); })
-        .function("createPolymorphismTestType", &PolymorphismBindingMechanismsTestType::CreatePolymorphismTestType, emscripten::return_value_policy::take_ownership())
+        .function("createPolymorphismTestType(type)", &PolymorphismBindingMechanismsTestType::CreatePolymorphismTestType, emscripten::return_value_policy::take_ownership(),
+            emscripten::nonnull<emscripten::ret_val>())
         .function(
             "getCppOwnedPolymorphismTestTypeAsAbstractBaseAsPointer",
             +[](const PolymorphismBindingMechanismsTestType& self) {
@@ -163,5 +171,9 @@ EMSCRIPTEN_BINDINGS(CSPPolymorphismTestTypeBindings)
         .function(
             "getCppOwnedPolymorphismTestTypeAsAbstractBaseByRef",
             +[](const PolymorphismBindingMechanismsTestType& self) -> IPolymorphismAbstractBaseTestType& { return self.GetCppOwnedPolymorphismTestTypeAsAbstractBaseByRef(); },
-            emscripten::return_value_policy::reference());
+            emscripten::return_value_policy::reference())
+        .function("getTypeFromAbstractBaseByPointer", &PolymorphismBindingMechanismsTestType::GetTypeFromAbstractBaseByPointer, emscripten::allow_raw_pointers())
+        .function("getTypeFromAbstractBaseByRef", &PolymorphismBindingMechanismsTestType::GetTypeFromAbstractBaseByRef)
+        .function("getTypeFromAbstractBaseByConstRef", &PolymorphismBindingMechanismsTestType::GetTypeFromAbstractBaseByConstRef)
+        .function("getValueFromAbstractBaseByConstRef", &PolymorphismBindingMechanismsTestType::GetValueFromAbstractBaseByConstRef);
 }

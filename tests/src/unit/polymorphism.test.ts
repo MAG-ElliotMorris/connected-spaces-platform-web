@@ -120,6 +120,62 @@ describe('Polymorphism', () => {
     expect(wrong?.value).toBeUndefined();
   });
 
+  // Passing polymorphic types into C++
+
+  it.each(['Base', 'DerivedValue', 'DerivedValueName'] as const)('%s can be passed to C++ as base class by pointer, ref and const ref', (typeName) => {
+    using helper = csp.PolymorphismBindingMechanismsTestType.create();
+    using instance = helper.createPolymorphismTestType(csp.PolymorphismTestType[typeName]);
+
+    expect(instance).not.toBeNull();
+
+    const expected = csp.PolymorphismTestType[typeName];
+    expect(helper.getTypeFromAbstractBaseByPointer(instance!)).toBe(expected);
+    expect(helper.getTypeFromAbstractBaseByRef(instance!)).toBe(expected);
+    expect(helper.getTypeFromAbstractBaseByConstRef(instance!)).toBe(expected);
+  });
+
+  it('Concrete types created in JS can be passed to C++ as base class', () => {
+    using base = csp.PolymorphismBaseTestType.create();
+    using derived = csp.PolymorphismDerivedValueTestType.create(5);
+    using multiple = csp.PolymorphismMultipleInheritanceTestType.create(5, 'name');
+    using helper = csp.PolymorphismBindingMechanismsTestType.create();
+
+    expect(helper.getTypeFromAbstractBaseByConstRef(base)).toBe(csp.PolymorphismTestType.Base);
+    expect(helper.getTypeFromAbstractBaseByConstRef(derived)).toBe(csp.PolymorphismTestType.DerivedValue);
+    expect(helper.getTypeFromAbstractBaseByConstRef(multiple)).toBe(csp.PolymorphismTestType.DerivedValueName);
+  });
+
+  it('C++ sees virtual overrides and JS side state for types passed as base class', () => {
+    using base = csp.PolymorphismBaseTestType.create();
+    using derived = csp.PolymorphismDerivedValueTestType.create(5);
+    using multiple = csp.PolymorphismMultipleInheritanceTestType.create(5, 'name');
+    using helper = csp.PolymorphismBindingMechanismsTestType.create();
+
+    // Not a value carrying type
+    expect(helper.getValueFromAbstractBaseByConstRef(base)).toBe(-1);
+
+    expect(helper.getValueFromAbstractBaseByConstRef(derived)).toBe(5);
+    // State set from JS is visible to C++
+    derived.value = 42;
+    expect(helper.getValueFromAbstractBaseByConstRef(derived)).toBe(42);
+
+    // The multiple inheritance override (+10) is dispatched through the vtable
+    expect(helper.getValueFromAbstractBaseByConstRef(multiple)).toBe(15);
+  });
+
+  it('C++ owned objects can be passed back to C++ as base class', () => {
+    using helper = csp.PolymorphismBindingMechanismsTestType.create();
+
+    const ref = helper.getCppOwnedPolymorphismTestTypeAsAbstractBaseByRef();
+    const pointer = helper.getCppOwnedPolymorphismTestTypeAsAbstractBaseAsPointer();
+
+    expect(helper.getTypeFromAbstractBaseByRef(ref)).toBe(csp.PolymorphismTestType.DerivedValueName);
+    expect(helper.getValueFromAbstractBaseByConstRef(ref)).toBe(110);
+
+    expect(pointer).not.toBeNull();
+    expect(helper.getTypeFromAbstractBaseByPointer(pointer!)).toBe(csp.PolymorphismTestType.DerivedValueName);
+  });
+
   // C++ owned objects
 
   it('C++ owned object returned by pointer has correct runtime type', () => {
