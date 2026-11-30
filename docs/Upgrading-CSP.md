@@ -60,4 +60,4 @@ Next, create a PR to merge the upgrade branch into `main`.
 
 Once the PR is merged, we can create a new release of the web bindings and publish the NPM package.
 
-To do this run the [Make Release](https://github.com/magnopus-opensource/connected-spaces-platform-web/actions/workflows/make-release.yml) GitHub actions workflow. Follow the same pattern as previous releases for the release tag and name.
+To do this run the [Make Release](https://github.com/magnopus-opensource/connected-spaces-platform-web/actions/workflows/make-release.yml) GitHub actions workflow. Enter the new version as plain semver with no leading `v` (e.g. `1.0.0`). It is used as the release tag, the release name and the npm package version.
