@@ -6,13 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version tag (e.g. v0.0.1)'
-        required: true
-      release_name:
-        description: 'Name of the release (e.g. 0.0.1)'
+        description: 'Version to release, with no leading "v" (e.g. 1.0.0). Used as the tag, release name and npm package version'
         required: true
       csp_tag:
-        description: 'Override CSP tag to use for the release (e.g., v7.0.0). Pinned version of CSP will be used if not provided'
+        description: '(Optional) Override CSP tag to use for the release (e.g., 7.3.0). Only use this if you explicitly mean to override the pinned CSP version'
         required: false
         default: ''
         type: string
@@ -21,7 +18,23 @@ permissions:
   contents: write
 
 jobs:
+  # Check the version input. It must be of the form x.x.x
+  validate-inputs:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check version format
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::version must be MAJOR.MINOR.PATCH with no leading 'v' (e.g. 0.10.0), got '$VERSION'"
+            exit 1
+          fi
+
   build-bindings:
+    needs: [validate-inputs]
     uses: ./.github/workflows/build-bindings.yml
     with:
       csp_branch: ${{ inputs.csp_tag }}
@@ -68,9 +81,8 @@ jobs:
         shell: bash
         working-directory: npm-package/package
         env:
-          VERSION: ${{ github.event.inputs.version }}
-        # Strip an optional leading "v" (e.g. v1.2.3 -> 1.2.3) to get a valid semver
-        run: npm version --no-git-tag-version --allow-same-version "${VERSION#v}"
+          VERSION: ${{ inputs.version }}
+        run: npm version --no-git-tag-version --allow-same-version "$VERSION"
 
       - name: Validate npm package
         id: validate
@@ -123,8 +135,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          name: ${{ github.event.inputs.release_name }}
-          tag_name: ${{ github.event.inputs.version }}
+          name: ${{ inputs.version }}
+          tag_name: ${{ inputs.version }}
           target_commitish: ${{ github.sha }}
           # Prepend the CSP version to the generated release notes
           body: 'Bindings for CSP `${{ needs.publish-npm.outputs.csp_version }}`'

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       csp_branch:
-        description: 'CSP tag or branch to use (e.g., v0.0.1). If not provided, defaults to pinned release version'
+        description: 'CSP tag or branch to use (e.g., 7.0.0). If not provided, defaults to pinned release version'
         required: false
         default: ''
         type: string
@@ -22,7 +22,7 @@ on:
   workflow_call: # Allows other workflows to call this one and wait for its artifacts
     inputs:
       csp_branch:
-        description: 'CSP tag or branch to use (e.g., v0.0.1). If not provided, defaults to pinned release version'
+        description: 'CSP tag or branch to use (e.g., 7.0.0). If not provided, defaults to pinned release version'
         required: false
         default: ''
         type: string
