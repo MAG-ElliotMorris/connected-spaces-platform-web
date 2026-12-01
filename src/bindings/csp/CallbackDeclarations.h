@@ -20,8 +20,8 @@
 #include "CSP/Systems/GraphQL/GraphQL.h"
 #include "CSP/Systems/HotspotSequence/HotspotGroup.h"
 #include "CSP/Systems/Maintenance/Maintenance.h"
-#include "CSP/Systems/Quota/Quota.h"
 #include "CSP/Systems/Sequence/Sequence.h"
+#include "CSP/Systems/Script/ScriptSystem.h"
 #include "CSP/Systems/Settings/ApplicationSettings.h"
 #include "CSP/Systems/Settings/SettingsCollection.h"
 #include "CSP/Systems/Spaces/Site.h"
@@ -87,6 +87,7 @@ DECLARE_CALLBACK(csp::systems::MaterialsResultCallback, MaterialsResultCallback)
 DECLARE_CALLBACK(csp::systems::MaterialInfoResultCallback, MaterialInfoResultCallback)
 DECLARE_CALLBACK(csp::systems::MaterialInfosResultCallback, MaterialInfosResultCallback)
 DECLARE_CALLBACK(csp::systems::AssetSystem::MaterialChangedCallbackHandler, MaterialChangedCallback)
+DECLARE_CALLBACK(csp::systems::ScriptErrorCallbackHandler, ScriptErrorCallback)
 DECLARE_CALLBACK(csp::systems::SpaceResultCallback, SpaceResultCallback)
 DECLARE_CALLBACK(csp::systems::SpacesResultCallback, SpacesResultCallback)
 DECLARE_CALLBACK(csp::systems::BasicSpaceResultCallback, BasicSpaceResultCallback)
@@ -103,11 +104,6 @@ DECLARE_CALLBACK(csp::systems::ProfileResultCallback, ProfileResultCallback)
 DECLARE_CALLBACK(csp::systems::BasicProfilesResultCallback, BasicProfilesResultCallback)
 DECLARE_CALLBACK(csp::systems::LoginStateResultCallback, LoginStateResultCallback)
 DECLARE_CALLBACK(csp::systems::LoginTokenInfoResultCallback, LoginTokenInfoResultCallback)
-DECLARE_CALLBACK(csp::systems::FeaturesLimitCallback, FeaturesLimitCallback)
-DECLARE_CALLBACK(csp::systems::FeatureLimitCallback, FeatureLimitCallback)
-DECLARE_CALLBACK(csp::systems::UserTierCallback, UserTierCallback)
-DECLARE_CALLBACK(csp::systems::FeatureQuotaCallback, FeatureQuotaCallback)
-DECLARE_CALLBACK(csp::systems::FeaturesQuotaCallback, FeaturesQuotaCallback)
 DECLARE_CALLBACK(csp::systems::SequenceResultCallback, SequenceResultCallback)
 DECLARE_CALLBACK(csp::systems::SequencesResultCallback, SequencesResultCallback)
 DECLARE_CALLBACK(csp::systems::HotspotGroupResultCallback, HotspotGroupResultCallback)
