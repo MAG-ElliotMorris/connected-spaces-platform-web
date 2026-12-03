@@ -89,6 +89,24 @@ runs:
       run: |
         set -euo pipefail
 
+        # TODO: this is a temporary workaround that we should remove once there is a way to start
+        # the MCS stack without the load test containers.
+        # Stop the load test services from starting. They crash on every start here, as they need
+        # an AWS profile that the runner doesn't have. Docker keeps restarting them throughout the
+        # tests, which changes network interfaces causing Chromium cancel requests in progress
+        # (ERR_NETWORK_CHANGED). If that hits a test page while it's loading, the page never starts
+        # and the run fails.
+        # The tests don't use these load test services.
+        compose_file=Source/Magnopus.Game.Services/docker-compose.yml
+        for service in mag-loadtest-orchestration mag-loadtest-agent; do
+          found=$(service="$service" yq '.services | has(strenv(service))' "$compose_file")
+          if [ "$found" = true ]; then
+            service="$service" yq -i '.services[strenv(service)].scale = 0' "$compose_file"
+          else
+            echo "::warning::$service isn't in the MCS compose file any more, so it no longer needs to be stopped from starting"
+          fi
+        done
+
         pip install requests
         python Build/LocalContainers/start_current_o2dev.py
 
@@ -103,9 +121,8 @@ runs:
     # Any response other than a gateway error (e.g. 404) means the service is up.
     #
     # Stop waiting if a container exits with an error.
-    # Containers that are set to restarts are ignored, as some crash and restart even when
-    # everything else works (e.g. the load test ones, as they need an AWS profile the runner doesn't
-    # have, but we don't need them anyway when running our integration tests).
+    # Containers that are set to restart are ignored, as some crash and restart even when
+    # everything else works (e.g. the load test ones).
     - name: Wait for MCS
       shell: bash
       env:
